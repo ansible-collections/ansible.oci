@@ -59,6 +59,13 @@ def expected_record(identifier, name, bucket, node_type):
             id="oci_instance",
         ),
         pytest.param(
+            {"changed": True, "action": "reset", "resource": {
+                "id": "ocid1.instance.oc1..server1", "name": "server1",
+            }},
+            [expected_record("ocid1.instance.oc1..server1", "server1", "compute", "instance")],
+            id="oci_instance_actions_reset",
+        ),
+        pytest.param(
             {"instances": [
                 {"id": "ocid1.instance.oc1..server1", "name": "server1"},
                 {"id": "ocid1.instance.oc1..server2"},
@@ -104,6 +111,73 @@ def test_module_output_generates_audit_records(audit_query, module_output, expec
 
 
 @pytest.mark.parametrize(
+    "results_key, node_type, bucket",
+    [
+        pytest.param("vaults", "vault", "security_identity", id="oci_vault"),
+        pytest.param("vault_keys", "key", "security_identity", id="oci_vault_key"),
+        pytest.param("vault_secrets", "vaultsecret", "security_identity", id="oci_vault_secret"),
+        pytest.param("instance_console_histories", "consolehistory", "compute", id="oci_instance_console_history"),
+    ],
+)
+@pytest.mark.parametrize("info", [False, True], ids=["resource", "info"])
+def test_new_resource_modules_generate_audit_records(audit_query, results_key, node_type, bucket, info):
+    identifier = "ocid1.{0}.oc1..example".format(node_type)
+    resource = {"id": identifier, "name": "example", "compartment_id": "ocid1.compartment.oc1..parent"}
+    module_output = {results_key: [resource]} if info else {"resource": resource}
+
+    assert audit_query.input_value(module_output).all() == [
+        expected_record(identifier, "example", bucket, node_type),
+    ]
+
+
+@pytest.mark.parametrize("info", [False, True], ids=["reset", "info"])
+def test_password_modules_identify_the_user(audit_query, info):
+    resource = {
+        "user_id": "scim-user-123",
+        "user_ocid": "ocid1.user.oc1..user1",
+        "user_name": "user1",
+        "domain_id": "ocid1.domain.oc1..parent",
+    }
+    if info:
+        resource["password_state"] = {"expired": False}
+        module_output = {"ui_passwords": [resource]}
+    else:
+        resource["password"] = "temporary-password"
+        module_output = {"changed": True, "action": "reset", "resource": resource}
+
+    assert audit_query.input_value(module_output).all() == [
+        expected_record("ocid1.user.oc1..user1", "user1", "security_identity", "user"),
+    ]
+
+
+@pytest.mark.parametrize("include_resource", [False, True], ids=["without_wait", "search_summary"])
+def test_compartment_moves_identify_only_the_moved_resource(audit_query, include_resource):
+    identifier = "ocid1.instance.oc1..server1"
+    module_output = {
+        "changed": True,
+        "resource_id": identifier,
+        "previous_compartment_id": "ocid1.compartment.oc1..previous",
+        "target_compartment_id": "ocid1.compartment.oc1..target",
+        "work_request_id": "ocid1.workrequest.oc1..work1",
+    }
+    if include_resource:
+        module_output["resource"] = {"identifier": identifier, "display_name": "server1"}
+
+    assert audit_query.input_value(module_output).all() == [
+        expected_record(identifier, "server1" if include_resource else identifier, "compute", "instance"),
+    ]
+
+
+def test_app_catalog_listings_generate_audit_records(audit_query):
+    identifier = "ocid1.appcataloglisting.oc1..listing1"
+    module_output = {"listings": [{"listing_id": identifier, "name": "example-image"}]}
+
+    assert audit_query.input_value(module_output).all() == [
+        expected_record(identifier, "example-image", "compute", "appcataloglisting"),
+    ]
+
+
+@pytest.mark.parametrize(
     "module_output",
     [
         pytest.param(
@@ -114,6 +188,58 @@ def test_module_output_generates_audit_records(audit_query, module_output, expec
         pytest.param({"resource": {"id": "short-rule-id"}}, id="non_ocid"),
         pytest.param({"resource": {"id": None}}, id="null_identity"),
         pytest.param({"changed": True}, id="no_resource"),
+        pytest.param({"resource": {"name": "certificate1"}}, id="oci_loadbalancer_certificate"),
+        pytest.param(
+            {"agreements": [{"listing_id": "ocid1.appcataloglisting.oc1..listing1"}]},
+            id="oci_app_catalog_resource_version_agreement_info",
+        ),
+        pytest.param(
+            {"listing_resource_versions": [{
+                "listing_id": "ocid1.appcataloglisting.oc1..listing1",
+                "listing_resource_id": "ocid1.image.oc1..image1",
+                "listing_resource_version": "1.0",
+            }]},
+            id="oci_app_catalog_resource_version_info",
+        ),
+        pytest.param(
+            {"resource": {
+                "listing_id": "ocid1.appcataloglisting.oc1..listing1",
+                "listing_resource_id": "ocid1.image.oc1..image1",
+                "listing_resource_version": "1.0",
+                "compartment_id": "ocid1.compartment.oc1..parent",
+            }},
+            id="oci_app_catalog_subscription",
+        ),
+        pytest.param(
+            {"resource": {"secret_id": "ocid1.vaultsecret.oc1..secret1", "version_number": 1}},
+            id="oci_vault_secret_version",
+        ),
+        pytest.param(
+            {"secret_versions": [{"secret_id": "ocid1.vaultsecret.oc1..secret1", "version_number": 1}]},
+            id="oci_vault_secret_version_info",
+        ),
+        pytest.param(
+            {"resource": {"membership_ocid": None, "user_ocid": "ocid1.user.oc1..parent"}},
+            id="membership_without_ocid",
+        ),
+        pytest.param(
+            {"resource": {"ocid": None, "user_ocid": "ocid1.user.oc1..parent"}},
+            id="api_key_without_ocid",
+        ),
+        pytest.param(
+            {"ui_passwords": [{"user_id": "scim-user-123", "user_ocid": None,
+                               "domain_id": "ocid1.domain.oc1..parent"}]},
+            id="password_user_without_ocid",
+        ),
+        pytest.param(
+            {"action": "reset", "resource": {"user_id": "scim-user-123", "user_ocid": None,
+                                             "domain_id": "ocid1.domain.oc1..parent"}},
+            id="password_reset_without_user_ocid",
+        ),
+        pytest.param(
+            {"failed": True, "resource_id": "ocid1.instance.oc1..server1"},
+            id="failed_compartment_move_without_resource",
+        ),
     ],
 )
 def test_output_without_resource_identity_generates_no_records(audit_query, module_output):
