@@ -233,7 +233,7 @@ def test_app_catalog_listings_generate_audit_records(audit_query):
         ),
         pytest.param(
             {"action": "reset", "resource": {"user_id": "scim-user-123", "user_ocid": None,
-                                              "domain_id": "ocid1.domain.oc1..parent"}},
+                                             "domain_id": "ocid1.domain.oc1..parent"}},
             id="password_reset_without_user_ocid",
         ),
         pytest.param(
