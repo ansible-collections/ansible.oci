@@ -1,3 +1,0 @@
-minor_changes:
-  - Add an audit query for indirect node counting from module results with OCIDs.
-  - Document modules and result structures that lack usable resource identifiers.

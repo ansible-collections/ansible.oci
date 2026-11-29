@@ -4,6 +4,71 @@ Oracle OCI Collection Release Notes
 
 .. contents:: Topics
 
+v1.3.0
+======
+
+Release Summary
+---------------
+
+Release summary for v1.3.0
+
+Minor Changes
+-------------
+
+- Add an audit query for indirect node counting from module results with OCIDs.
+- Document modules and result structures that lack usable resource identifiers.
+- oci_oke_cluster - Fail when ``endpoint_config.subnet_id`` differs from the existing cluster's endpoint subnet, instead of silently ignoring it.
+- oci_oke_cluster - Update the network security groups and public IP setting of an existing cluster's endpoint through ``endpoint_config.nsg_ids`` and ``endpoint_config.is_public_ip_enabled``. Previously these were applied only at create time.
+
+Bugfixes
+--------
+
+- Added indirect node counting for Vault resources, console histories, console password results, App Catalog listings, and compartment moves.
+- Documented new modules whose results have no usable resource OCID.
+- oci_alarm_suppression - Reject suppression timestamps without a time zone on Python 3.15.
+- oci_instance - Applied configuration updates before starting stopped instances.
+- oci_instance - Compared agent plugins by name and desired state for partial lists.
+- oci_instance - Completed requested power actions with wait=false and waited for required intermediate operations.
+- oci_instance - Preserved omitted reserved metadata keys and rejected changes to those keys.
+- oci_instance - Removed false change detection for compute_cluster_id.
+- oci_instance - Validated launch option and platform updates before mutations.
+
+New Modules
+-----------
+
+- ansible.oci.oci_alarm_suppression - Manage an alarm suppression in Oracle Cloud Infrastructure Monitoring.
+- ansible.oci.oci_alarm_suppression_info - Retrieve alarm suppression information from Oracle Cloud Infrastructure.
+- ansible.oci.oci_app_catalog_info - Get OCI Compute App Catalog listings.
+- ansible.oci.oci_app_catalog_resource_version_agreement_info - Get OCI Compute App Catalog listing resource version agreements.
+- ansible.oci.oci_app_catalog_resource_version_info - Get OCI Compute App Catalog listing resource versions.
+- ansible.oci.oci_app_catalog_subscription - Manage an OCI Compute App Catalog subscription.
+- ansible.oci.oci_health_check - Manage an OCI Health Checks monitor.
+- ansible.oci.oci_health_check_info - Get OCI Health Checks monitor information.
+- ansible.oci.oci_identity_ui_password_info - Get a user's password state from OCI Identity Domains.
+- ansible.oci.oci_identity_ui_password_reset - Reset an OCI Identity Domains user's password.
+- ansible.oci.oci_instance_actions - Run an action on an OCI compute instance.
+- ansible.oci.oci_instance_capacity_reservation - Manage an OCI compute capacity reservation.
+- ansible.oci.oci_instance_capacity_reservation_info - Get OCI compute capacity reservation information.
+- ansible.oci.oci_instance_configuration - Manage an OCI Compute instance configuration.
+- ansible.oci.oci_instance_configuration_info - Get OCI Compute instance configuration information.
+- ansible.oci.oci_instance_console_history - Manage an OCI Compute instance console history capture.
+- ansible.oci.oci_instance_console_history_info - Retrieve OCI Compute instance console history metadata.
+- ansible.oci.oci_loadbalancer_certificate - Manage a certificate bundle on an OCI load balancer.
+- ansible.oci.oci_network_remote_peering_connection - Manage an OCI remote peering connection.
+- ansible.oci.oci_network_remote_peering_connection_connect - Connect remote peering connections in Oracle Cloud Infrastructure.
+- ansible.oci.oci_network_remote_peering_connection_info - Retrieve OCI remote peering connection information.
+- ansible.oci.oci_notification_subscription - Manage an OCI Notifications subscription.
+- ansible.oci.oci_notification_subscription_info - Retrieve OCI Notifications subscription information.
+- ansible.oci.oci_resource_compartment - Move an OCI resource to another compartment.
+- ansible.oci.oci_vault - Manage an Oracle Cloud Infrastructure Vault.
+- ansible.oci.oci_vault_info - Retrieve OCI Vaults.
+- ansible.oci.oci_vault_key - Manage a master encryption key in an Oracle Cloud Infrastructure Vault.
+- ansible.oci.oci_vault_key_info - Retrieve OCI Vault master encryption keys.
+- ansible.oci.oci_vault_secret - Manage a secret in an Oracle Cloud Infrastructure Vault.
+- ansible.oci.oci_vault_secret_info - Retrieve OCI Vault secrets.
+- ansible.oci.oci_vault_secret_version - Manage the deletion schedule of an OCI Vault secret version.
+- ansible.oci.oci_vault_secret_version_info - Retrieve the versions of an OCI Vault secret.
+
 v1.2.0
 ======
 

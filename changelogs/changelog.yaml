@@ -466,3 +466,136 @@ releases:
         name: oci_waf_web_app_firewall_policy_info
         namespace: ''
     release_date: '2026-11-08'
+  1.3.0:
+    changes:
+      bugfixes:
+        - Added indirect node counting for Vault resources, console histories, console
+          password results, App Catalog listings, and compartment moves.
+        - Documented new modules whose results have no usable resource OCID.
+        - oci_alarm_suppression - Reject suppression timestamps without a time zone
+          on Python 3.15.
+        - oci_instance - Applied configuration updates before starting stopped instances.
+        - oci_instance - Compared agent plugins by name and desired state for partial
+          lists.
+        - oci_instance - Completed requested power actions with wait=false and waited
+          for required intermediate operations.
+        - oci_instance - Preserved omitted reserved metadata keys and rejected changes
+          to those keys.
+        - oci_instance - Removed false change detection for compute_cluster_id.
+        - oci_instance - Validated launch option and platform updates before mutations.
+      minor_changes:
+        - Add an audit query for indirect node counting from module results with OCIDs.
+        - Document modules and result structures that lack usable resource identifiers.
+        - oci_oke_cluster - Fail when ``endpoint_config.subnet_id`` differs from the
+          existing cluster's endpoint subnet, instead of silently ignoring it.
+        - oci_oke_cluster - Update the network security groups and public IP setting
+          of an existing cluster's endpoint through ``endpoint_config.nsg_ids`` and
+          ``endpoint_config.is_public_ip_enabled``. Previously these were applied
+          only at create time.
+      release_summary: Release summary for v1.3.0
+    fragments:
+      - alarm-suppression-time-zone.yml
+      - indirect-node-count-new-modules.yml
+      - indirect-node-count.yml
+      - instance-edge-cases.yml
+      - oke-cluster-endpoint-config.yml
+      - release-summary.yml
+    modules:
+      - description: Manage an alarm suppression in Oracle Cloud Infrastructure Monitoring.
+        name: oci_alarm_suppression
+        namespace: ''
+      - description: Retrieve alarm suppression information from Oracle Cloud Infrastructure.
+        name: oci_alarm_suppression_info
+        namespace: ''
+      - description: Get OCI Compute App Catalog listings.
+        name: oci_app_catalog_info
+        namespace: ''
+      - description: Get OCI Compute App Catalog listing resource version agreements.
+        name: oci_app_catalog_resource_version_agreement_info
+        namespace: ''
+      - description: Get OCI Compute App Catalog listing resource versions.
+        name: oci_app_catalog_resource_version_info
+        namespace: ''
+      - description: Manage an OCI Compute App Catalog subscription.
+        name: oci_app_catalog_subscription
+        namespace: ''
+      - description: Manage an OCI Health Checks monitor.
+        name: oci_health_check
+        namespace: ''
+      - description: Get OCI Health Checks monitor information.
+        name: oci_health_check_info
+        namespace: ''
+      - description: Get a user's password state from OCI Identity Domains.
+        name: oci_identity_ui_password_info
+        namespace: ''
+      - description: Reset an OCI Identity Domains user's password.
+        name: oci_identity_ui_password_reset
+        namespace: ''
+      - description: Run an action on an OCI compute instance.
+        name: oci_instance_actions
+        namespace: ''
+      - description: Manage an OCI compute capacity reservation.
+        name: oci_instance_capacity_reservation
+        namespace: ''
+      - description: Get OCI compute capacity reservation information.
+        name: oci_instance_capacity_reservation_info
+        namespace: ''
+      - description: Manage an OCI Compute instance configuration.
+        name: oci_instance_configuration
+        namespace: ''
+      - description: Get OCI Compute instance configuration information.
+        name: oci_instance_configuration_info
+        namespace: ''
+      - description: Manage an OCI Compute instance console history capture.
+        name: oci_instance_console_history
+        namespace: ''
+      - description: Retrieve OCI Compute instance console history metadata.
+        name: oci_instance_console_history_info
+        namespace: ''
+      - description: Manage a certificate bundle on an OCI load balancer.
+        name: oci_loadbalancer_certificate
+        namespace: ''
+      - description: Manage an OCI remote peering connection.
+        name: oci_network_remote_peering_connection
+        namespace: ''
+      - description: Connect remote peering connections in Oracle Cloud Infrastructure.
+        name: oci_network_remote_peering_connection_connect
+        namespace: ''
+      - description: Retrieve OCI remote peering connection information.
+        name: oci_network_remote_peering_connection_info
+        namespace: ''
+      - description: Manage an OCI Notifications subscription.
+        name: oci_notification_subscription
+        namespace: ''
+      - description: Retrieve OCI Notifications subscription information.
+        name: oci_notification_subscription_info
+        namespace: ''
+      - description: Move an OCI resource to another compartment.
+        name: oci_resource_compartment
+        namespace: ''
+      - description: Manage an Oracle Cloud Infrastructure Vault.
+        name: oci_vault
+        namespace: ''
+      - description: Retrieve OCI Vaults.
+        name: oci_vault_info
+        namespace: ''
+      - description: Manage a master encryption key in an Oracle Cloud Infrastructure
+          Vault.
+        name: oci_vault_key
+        namespace: ''
+      - description: Retrieve OCI Vault master encryption keys.
+        name: oci_vault_key_info
+        namespace: ''
+      - description: Manage a secret in an Oracle Cloud Infrastructure Vault.
+        name: oci_vault_secret
+        namespace: ''
+      - description: Retrieve OCI Vault secrets.
+        name: oci_vault_secret_info
+        namespace: ''
+      - description: Manage the deletion schedule of an OCI Vault secret version.
+        name: oci_vault_secret_version
+        namespace: ''
+      - description: Retrieve the versions of an OCI Vault secret.
+        name: oci_vault_secret_version_info
+        namespace: ''
+    release_date: '2026-11-29'
