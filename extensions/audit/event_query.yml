@@ -5,11 +5,14 @@
 # Each candidate field identifies the returned resource, not its parent.
 # Identity Domains results require ocid; their id is a separate identifier.
 # Membership results require membership_ocid. Topic results require topic_id.
+# Password results identify users through user_ocid.
+# App Catalog listings require listing_id. Search summaries require identifier.
+# Compartment moves without a Search summary use the returned resource_id.
 # Missing OCIDs produce no records. Bucket list summaries have no OCID.
 # Delete results and some check mode results contain no resource.
 # Nested resource references do not produce records.
 #
-# The following 32 modules have no usable OCID in their current results.
+# The following 38 modules have no usable OCID in their current results.
 # DNS record results omit the complete zone identity:
 #   oci_dns_domain_records, oci_dns_domain_records_info,
 #   oci_dns_record_set, oci_dns_record_set_info,
@@ -19,6 +22,7 @@
 #   oci_loadbalancer_backend_set, oci_loadbalancer_backend_set_info,
 #   oci_loadbalancer_health_checker, oci_loadbalancer_health_checker_info,
 #   oci_loadbalancer_listener, oci_loadbalancer_listener_info,
+#   oci_loadbalancer_certificate,
 #   oci_loadbalancer_routing_policy, oci_loadbalancer_routing_policy_info,
 #   oci_network_loadbalancer_backend, oci_network_loadbalancer_backend_info,
 #   oci_network_loadbalancer_backend_set, oci_network_loadbalancer_backend_set_info,
@@ -34,6 +38,11 @@
 #   oci_autonomous_database_wallet.
 # Available configuration results do not identify managed resources:
 #   oci_shape_info, oci_oke_node_pool_options_info.
+# App Catalog child results identify listings or images, not the returned resource:
+#   oci_app_catalog_resource_version_info,
+#   oci_app_catalog_resource_version_agreement_info, oci_app_catalog_subscription.
+# Secret version results identify the parent secret, not the version:
+#   oci_vault_secret_version, oci_vault_secret_version_info.
 ansible.oci.*:
   query: |-
     def valid_ocid:
@@ -50,6 +59,8 @@ ansible.oci.*:
       "computecapacityreservation": "compute",
       "instanceconfiguration": "compute",
       "instanceconsoleconnection": "compute",
+      "consolehistory": "compute",
+      "appcataloglisting": "compute",
       "cluster": "compute",
       "nodepool": "compute",
       "volume": "storage",
@@ -98,6 +109,8 @@ ansible.oci.*:
       "policy": "security_identity",
       "apikey": "security_identity",
       "key": "security_identity",
+      "vault": "security_identity",
+      "vaultsecret": "security_identity",
       "usergroupmembership": "security_identity",
       "compartment": "governance_ops",
       "tag": "governance_ops",
@@ -113,7 +126,10 @@ ansible.oci.*:
     | $result
     | select(type == "object")
     | (
-        (.resource | select(type == "object")),
+        (.resource | select(type == "object")
+         | if $result.action == "reset" and has("user_ocid")
+           then {id: .user_ocid, name: .user_name} else . end),
+        (select(.resource == null and .failed != true) | {id: .resource_id}),
         (.alarms | objects),
         (.api_keys | objects),
         (.autonomous_databases | objects),
@@ -137,10 +153,12 @@ ansible.oci.*:
         (.images | objects),
         (.instance_configurations | objects),
         (.instance_console_connections | objects),
+        (.instance_console_histories | objects),
         (.instances | objects),
         (.internet_gateways | objects),
         (.ipsec_connections | objects),
         (.load_balancers | objects),
+        (.listings | objects | {id: .listing_id, name: .name}),
         (.local_peering_gateways | objects),
         (.nat_gateways | objects),
         (.network_firewall_policies | objects),
@@ -158,8 +176,12 @@ ansible.oci.*:
         (.tag_namespaces | objects),
         (.tags | objects),
         (.topics | objects),
+        (.ui_passwords | objects | {id: .user_ocid, name: .user_name}),
         (.user_group_memberships | objects),
         (.users | objects),
+        (.vault_keys | objects),
+        (.vault_secrets | objects),
+        (.vaults | objects),
         (.vcns | objects),
         (.vnic_attachments | objects),
         (.vnics | objects),
@@ -173,7 +195,7 @@ ansible.oci.*:
         (.web_app_firewall_policies | objects),
         (.web_app_firewalls | objects)
       ) as $data
-    | ([ $data.id, $data.ocid, $data.membership_ocid, $data.topic_id ]
+    | ([ $data.id, $data.ocid, $data.membership_ocid, $data.topic_id, $data.identifier ]
        | map(select(valid_ocid)) | .[0] // empty) as $id
     | ($id | split(".")[1]) as $node_type
     | {
