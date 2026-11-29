@@ -1,3 +1,0 @@
-bugfixes:
-  - Added indirect node counting for Vault resources, console histories, console password results, App Catalog listings, and compartment moves.
-  - Documented new modules whose results have no usable resource OCID.

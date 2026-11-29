@@ -2,28 +2,98 @@
 
 **Topics**
 
-- <a href="#v1-2-0">v1\.2\.0</a>
+- <a href="#v1-3-0">v1\.3\.0</a>
     - <a href="#release-summary">Release Summary</a>
     - <a href="#minor-changes">Minor Changes</a>
-    - <a href="#deprecated-features">Deprecated Features</a>
+    - <a href="#bugfixes">Bugfixes</a>
     - <a href="#new-modules">New Modules</a>
-- <a href="#v1-1-0">v1\.1\.0</a>
+- <a href="#v1-2-0">v1\.2\.0</a>
     - <a href="#release-summary-1">Release Summary</a>
     - <a href="#minor-changes-1">Minor Changes</a>
+    - <a href="#deprecated-features">Deprecated Features</a>
     - <a href="#new-modules-1">New Modules</a>
-- <a href="#v1-0-0">v1\.0\.0</a>
+- <a href="#v1-1-0">v1\.1\.0</a>
     - <a href="#release-summary-2">Release Summary</a>
+    - <a href="#minor-changes-2">Minor Changes</a>
     - <a href="#new-modules-2">New Modules</a>
+- <a href="#v1-0-0">v1\.0\.0</a>
+    - <a href="#release-summary-3">Release Summary</a>
+    - <a href="#new-modules-3">New Modules</a>
 
-<a id="v1-2-0"></a>
-## v1\.2\.0
+<a id="v1-3-0"></a>
+## v1\.3\.0
 
 <a id="release-summary"></a>
 ### Release Summary
 
-Release summary for v1\.2\.0
+Release summary for v1\.3\.0
 
 <a id="minor-changes"></a>
+### Minor Changes
+
+* Add an audit query for indirect node counting from module results with OCIDs\.
+* Document modules and result structures that lack usable resource identifiers\.
+* oci\_oke\_cluster \- Fail when <code>endpoint\_config\.subnet\_id</code> differs from the existing cluster\'s endpoint subnet\, instead of silently ignoring it\.
+* oci\_oke\_cluster \- Update the network security groups and public IP setting of an existing cluster\'s endpoint through <code>endpoint\_config\.nsg\_ids</code> and <code>endpoint\_config\.is\_public\_ip\_enabled</code>\. Previously these were applied only at create time\.
+
+<a id="bugfixes"></a>
+### Bugfixes
+
+* Added indirect node counting for Vault resources\, console histories\, console password results\, App Catalog listings\, and compartment moves\.
+* Documented new modules whose results have no usable resource OCID\.
+* oci\_alarm\_suppression \- Reject suppression timestamps without a time zone on Python 3\.15\.
+* oci\_instance \- Applied configuration updates before starting stopped instances\.
+* oci\_instance \- Compared agent plugins by name and desired state for partial lists\.
+* oci\_instance \- Completed requested power actions with wait\=false and waited for required intermediate operations\.
+* oci\_instance \- Preserved omitted reserved metadata keys and rejected changes to those keys\.
+* oci\_instance \- Removed false change detection for compute\_cluster\_id\.
+* oci\_instance \- Validated launch option and platform updates before mutations\.
+
+<a id="new-modules"></a>
+### New Modules
+
+* ansible\.oci\.oci\_alarm\_suppression \- Manage an alarm suppression in Oracle Cloud Infrastructure Monitoring\.
+* ansible\.oci\.oci\_alarm\_suppression\_info \- Retrieve alarm suppression information from Oracle Cloud Infrastructure\.
+* ansible\.oci\.oci\_app\_catalog\_info \- Get OCI Compute App Catalog listings\.
+* ansible\.oci\.oci\_app\_catalog\_resource\_version\_agreement\_info \- Get OCI Compute App Catalog listing resource version agreements\.
+* ansible\.oci\.oci\_app\_catalog\_resource\_version\_info \- Get OCI Compute App Catalog listing resource versions\.
+* ansible\.oci\.oci\_app\_catalog\_subscription \- Manage an OCI Compute App Catalog subscription\.
+* ansible\.oci\.oci\_health\_check \- Manage an OCI Health Checks monitor\.
+* ansible\.oci\.oci\_health\_check\_info \- Get OCI Health Checks monitor information\.
+* ansible\.oci\.oci\_identity\_ui\_password\_info \- Get a user\'s password state from OCI Identity Domains\.
+* ansible\.oci\.oci\_identity\_ui\_password\_reset \- Reset an OCI Identity Domains user\'s password\.
+* ansible\.oci\.oci\_instance\_actions \- Run an action on an OCI compute instance\.
+* ansible\.oci\.oci\_instance\_capacity\_reservation \- Manage an OCI compute capacity reservation\.
+* ansible\.oci\.oci\_instance\_capacity\_reservation\_info \- Get OCI compute capacity reservation information\.
+* ansible\.oci\.oci\_instance\_configuration \- Manage an OCI Compute instance configuration\.
+* ansible\.oci\.oci\_instance\_configuration\_info \- Get OCI Compute instance configuration information\.
+* ansible\.oci\.oci\_instance\_console\_history \- Manage an OCI Compute instance console history capture\.
+* ansible\.oci\.oci\_instance\_console\_history\_info \- Retrieve OCI Compute instance console history metadata\.
+* ansible\.oci\.oci\_loadbalancer\_certificate \- Manage a certificate bundle on an OCI load balancer\.
+* ansible\.oci\.oci\_network\_remote\_peering\_connection \- Manage an OCI remote peering connection\.
+* ansible\.oci\.oci\_network\_remote\_peering\_connection\_connect \- Connect remote peering connections in Oracle Cloud Infrastructure\.
+* ansible\.oci\.oci\_network\_remote\_peering\_connection\_info \- Retrieve OCI remote peering connection information\.
+* ansible\.oci\.oci\_notification\_subscription \- Manage an OCI Notifications subscription\.
+* ansible\.oci\.oci\_notification\_subscription\_info \- Retrieve OCI Notifications subscription information\.
+* ansible\.oci\.oci\_resource\_compartment \- Move an OCI resource to another compartment\.
+* ansible\.oci\.oci\_vault \- Manage an Oracle Cloud Infrastructure Vault\.
+* ansible\.oci\.oci\_vault\_info \- Retrieve OCI Vaults\.
+* ansible\.oci\.oci\_vault\_key \- Manage a master encryption key in an Oracle Cloud Infrastructure Vault\.
+* ansible\.oci\.oci\_vault\_key\_info \- Retrieve OCI Vault master encryption keys\.
+* ansible\.oci\.oci\_vault\_secret \- Manage a secret in an Oracle Cloud Infrastructure Vault\.
+* ansible\.oci\.oci\_vault\_secret\_info \- Retrieve OCI Vault secrets\.
+* ansible\.oci\.oci\_vault\_secret\_version \- Manage the deletion schedule of an OCI Vault secret version\.
+* ansible\.oci\.oci\_vault\_secret\_version\_info \- Retrieve the versions of an OCI Vault secret\.
+
+<a id="v1-2-0"></a>
+## v1\.2\.0
+
+<a id="release-summary-1"></a>
+### Release Summary
+
+Release summary for v1\.2\.0
+
+<a id="minor-changes-1"></a>
 ### Minor Changes
 
 * Modules now accept lowercase choice values for bastion DNS status\, volume sources\, network rules\, bucket settings\, and OKE image filters\.
@@ -33,7 +103,7 @@ Release summary for v1\.2\.0
 
 * Uppercase and mixed\-case choice values in these fields are deprecated and will be removed in ansible\.oci 2\.0\.0\. Use lowercase choices instead\.
 
-<a id="new-modules"></a>
+<a id="new-modules-1"></a>
 ### New Modules
 
 * ansible\.oci\.oci\_alarm \- Manage an alarm in Oracle Cloud Infrastructure Monitoring\.
@@ -110,19 +180,19 @@ Release summary for v1\.2\.0
 <a id="v1-1-0"></a>
 ## v1\.1\.0
 
-<a id="release-summary-1"></a>
+<a id="release-summary-2"></a>
 ### Release Summary
 
 Release summary for v1\.1\.0
 
-<a id="minor-changes-1"></a>
+<a id="minor-changes-2"></a>
 ### Minor Changes
 
 * oci\_blockstorage\_volume \- add create\-time source\_details to restore from a volume backup or clone from an existing volume\.
 * oci\_vnic\_attachment \- add secondary VNIC attachment lifecycle management\.
 * oci\_vnic\_attachment\_info \- add VNIC attachment retrieval and listing\.
 
-<a id="new-modules-1"></a>
+<a id="new-modules-2"></a>
 ### New Modules
 
 * ansible\.oci\.oci\_bastion \- Manage a Bastion resource in Oracle Cloud Infrastructure\.
@@ -158,12 +228,12 @@ Release summary for v1\.1\.0
 <a id="v1-0-0"></a>
 ## v1\.0\.0
 
-<a id="release-summary-2"></a>
+<a id="release-summary-3"></a>
 ### Release Summary
 
 Release summary for v1\.0\.0
 
-<a id="new-modules-2"></a>
+<a id="new-modules-3"></a>
 ### New Modules
 
 * ansible\.oci\.oci\_availability\_domain\_info \- Retrieve Availability Domain information from Oracle Cloud Infrastructure\.
